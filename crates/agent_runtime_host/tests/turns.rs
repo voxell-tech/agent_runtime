@@ -301,3 +301,24 @@ async fn a_pi_speaking_another_protocol_version_is_refused() {
         "{refused:?}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_input_submitted_again_under_its_request_id_runs_once() {
+    let scratch = Scratch::new(
+        "once",
+        json!({ "responses": ["Done once.", "Done twice."] }),
+    );
+    let runtime =
+        Runtime::start(scratch.config(&pi()), Echo::default());
+    let chat = runtime.open("chat", faux()).await.unwrap();
+    let first = events(
+        &mut chat.submit_as("task-1", "Do it.").await.unwrap(),
+    )
+    .await;
+    assert_eq!(text(&first), "Done once.");
+    let again = events(
+        &mut chat.submit_as("task-1", "Do it.").await.unwrap(),
+    )
+    .await;
+    assert_eq!(again, vec![Event::Done]);
+}

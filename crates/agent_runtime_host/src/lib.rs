@@ -249,10 +249,31 @@ impl Conversation {
 
     /// Starts a turn answering `text`, once the turn before it ended.
     pub async fn submit(&self, text: &str) -> Result<Turn, Error> {
+        self.start(None, text).await
+    }
+
+    /// [`Self::submit`] under the request ID `request`, which pi
+    /// admits once: submitted again, by this host or a later one with
+    /// the same store, it runs nothing new and the turn ends as the
+    /// first did.
+    pub async fn submit_as(
+        &self,
+        request: &str,
+        text: &str,
+    ) -> Result<Turn, Error> {
+        self.start(Some(request.to_owned()), text).await
+    }
+
+    async fn start(
+        &self,
+        request: Option<String>,
+        text: &str,
+    ) -> Result<Turn, Error> {
         let (events, received) = mpsc::unbounded_channel();
         let (done, answer) = oneshot::channel();
         let _ = self.commands.send(Command::Submit {
             key: self.key.clone(),
+            request,
             text: text.to_owned(),
             events,
             done,

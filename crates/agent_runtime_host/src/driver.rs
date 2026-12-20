@@ -38,6 +38,8 @@ pub(crate) enum Command {
     },
     Submit {
         key: String,
+        /// The request ID the host program chose, if it did.
+        request: Option<String>,
         text: String,
         events: mpsc::UnboundedSender<Event>,
         done: oneshot::Sender<Result<(), Error>>,
@@ -258,16 +260,19 @@ impl<H: Host> Driver<H> {
             }
             Command::Submit {
                 key,
+                request,
                 text,
                 events,
                 done,
             } => {
-                let request = format!(
-                    "{}-{}-{}",
-                    self.config.runtime,
-                    self.epoch,
-                    self.ids.next()
-                );
+                let request = request.unwrap_or_else(|| {
+                    format!(
+                        "{}-{}-{}",
+                        self.config.runtime,
+                        self.epoch,
+                        self.ids.next()
+                    )
+                });
                 let answer = match self.conversations.get_mut(&key) {
                     None => Err(Error::Unknown(key)),
                     Some(Conversation { turn: Some(_), .. }) => {
