@@ -10,9 +10,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use agent_runtime_protocol::{
     Allowance, Allowed, Attempt, Cancel, Charged, ConversationKind,
     Create, CredentialRequest, CredentialRequestAction,
-    CredentialResult, ModelRef, Operation, Rejection, RuntimeMessage,
-    Scrubbed, Sections, ServerMessage, Stopped, Submit, VERSION,
-    Verdict,
+    CredentialResult, Earlier, ModelRef, Operation, Picture,
+    Rejection, RuntimeMessage, Scrubbed, Sections, ServerMessage,
+    Stopped, Submit, VERSION, Verdict,
 };
 use tokio::sync::{mpsc, oneshot};
 
@@ -34,6 +34,7 @@ pub(crate) enum Command {
     Open {
         key: String,
         model: ModelRef,
+        earlier: Vec<Earlier>,
         done: oneshot::Sender<Result<(), Error>>,
     },
     Submit {
@@ -41,6 +42,7 @@ pub(crate) enum Command {
         /// The request ID the host program chose, if it did.
         request: Option<String>,
         text: String,
+        images: Vec<Picture>,
         events: mpsc::UnboundedSender<Event>,
         done: oneshot::Sender<Result<(), Error>>,
     },
@@ -52,6 +54,7 @@ pub(crate) enum Command {
 /// A conversation the host program opened.
 struct Conversation {
     model: ModelRef,
+    earlier: Vec<Earlier>,
     /// pi's ID for it, once pi made it.
     id: Option<String>,
     /// A `create` is on its way to the current pi.
@@ -67,6 +70,7 @@ struct Running {
     /// is submitted.
     request: String,
     text: String,
+    images: Vec<Picture>,
     /// Submitted to the current pi.
     is_submitted: bool,
     is_cancelled: bool,
@@ -241,12 +245,18 @@ impl<H: Host> Driver<H> {
             return;
         }
         match command {
-            Command::Open { key, model, done } => {
+            Command::Open {
+                key,
+                model,
+                earlier,
+                done,
+            } => {
                 let conversation = self
                     .conversations
                     .entry(key)
                     .or_insert_with(|| Conversation {
                         model,
+                        earlier,
                         id: None,
                         is_creating: false,
                         waiting: Vec::new(),
@@ -262,6 +272,7 @@ impl<H: Host> Driver<H> {
                 key,
                 request,
                 text,
+                images,
                 events,
                 done,
             } => {
@@ -282,6 +293,7 @@ impl<H: Host> Driver<H> {
                         conversation.turn = Some(Running {
                             request,
                             text,
+                            images,
                             is_submitted: false,
                             is_cancelled: false,
                             events,
@@ -330,7 +342,7 @@ impl<H: Host> Driver<H> {
                     );
                     out.push(ServerMessage::Create(Create {
                         agent: 1,
-                        earlier: Vec::new(),
+                        earlier: conversation.earlier.clone(),
                         kind: ConversationKind::Chat,
                         id,
                         key: key.clone(),
@@ -352,7 +364,7 @@ impl<H: Host> Driver<H> {
                     content: turn.text.clone(),
                     conversation: conversation_id.clone(),
                     id,
-                    images: Vec::new(),
+                    images: turn.images.clone(),
                     mark: None,
                     request: turn.request.clone(),
                     steer: false,

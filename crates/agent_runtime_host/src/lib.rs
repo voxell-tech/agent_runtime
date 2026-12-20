@@ -35,7 +35,7 @@ use std::path::PathBuf;
 
 pub use agent_runtime_protocol as protocol;
 use agent_runtime_protocol::{
-    Credential, Item, ModelRef, Picture, Section, Selection,
+    Credential, Earlier, Item, ModelRef, Picture, Section, Selection,
     ToolSpec, Usage,
 };
 use serde_json::Value;
@@ -215,10 +215,23 @@ impl Runtime {
         key: &str,
         model: ModelRef,
     ) -> Result<Conversation, Error> {
+        self.open_with(key, model, Vec::new()).await
+    }
+
+    /// [`Self::open`], with `earlier`, the entries of a conversation
+    /// brought in from elsewhere, kept before anything else when the
+    /// conversation is made.
+    pub async fn open_with(
+        &self,
+        key: &str,
+        model: ModelRef,
+        earlier: Vec<Earlier>,
+    ) -> Result<Conversation, Error> {
         let (done, answer) = oneshot::channel();
         self.send(Command::Open {
             key: key.to_owned(),
             model,
+            earlier,
             done,
         });
         receive(answer).await?;
@@ -249,7 +262,16 @@ impl Conversation {
 
     /// Starts a turn answering `text`, once the turn before it ended.
     pub async fn submit(&self, text: &str) -> Result<Turn, Error> {
-        self.start(None, text).await
+        self.start(None, text, Vec::new()).await
+    }
+
+    /// [`Self::submit`] with `images` after the text.
+    pub async fn submit_with(
+        &self,
+        text: &str,
+        images: Vec<Picture>,
+    ) -> Result<Turn, Error> {
+        self.start(None, text, images).await
     }
 
     /// [`Self::submit`] under the request ID `request`, which pi
@@ -261,13 +283,14 @@ impl Conversation {
         request: &str,
         text: &str,
     ) -> Result<Turn, Error> {
-        self.start(Some(request.to_owned()), text).await
+        self.start(Some(request.to_owned()), text, Vec::new()).await
     }
 
     async fn start(
         &self,
         request: Option<String>,
         text: &str,
+        images: Vec<Picture>,
     ) -> Result<Turn, Error> {
         let (events, received) = mpsc::unbounded_channel();
         let (done, answer) = oneshot::channel();
@@ -275,6 +298,7 @@ impl Conversation {
             key: self.key.clone(),
             request,
             text: text.to_owned(),
+            images,
             events,
             done,
         });
@@ -325,6 +349,15 @@ impl Turn {
         let _ = self.commands.send(Command::Cancel {
             key: self.key.clone(),
         });
+    }
+}
+
+impl Drop for Turn {
+    /// A turn dropped before it ended is cancelled: nothing reads it.
+    fn drop(&mut self) {
+        if !self.ended {
+            self.cancel();
+        }
     }
 }
 

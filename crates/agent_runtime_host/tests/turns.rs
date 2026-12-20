@@ -322,3 +322,45 @@ async fn an_input_submitted_again_under_its_request_id_runs_once() {
     .await;
     assert_eq!(again, vec![Event::Done]);
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_turn_dropped_before_it_ends_is_cancelled() {
+    let scratch = Scratch::new(
+        "dropped",
+        json!({ "responses": [
+            { "text": "Never.", "holdUntil": "never" },
+            "Again.",
+        ] }),
+    );
+    let runtime =
+        Runtime::start(scratch.config(&pi()), Echo::default());
+    let earlier = vec![agent_runtime_host::protocol::Earlier::User {
+        at: 1,
+        mark: agent_runtime_host::protocol::Mark {
+            data: BTreeMap::new(),
+            kind: "test".to_owned(),
+        },
+        text: "Before.".to_owned(),
+    }];
+    let chat =
+        runtime.open_with("chat", faux(), earlier).await.unwrap();
+    let turn = chat.submit("Wait.").await.unwrap();
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    drop(turn);
+    let mut again = None;
+    for _ in 0..100 {
+        match chat.submit("Again.").await {
+            Ok(turn) => {
+                again = Some(turn);
+                break;
+            }
+            Err(Error::Busy) => {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            Err(other) => panic!("{other:?}"),
+        }
+    }
+    let all =
+        events(&mut again.expect("the dropped turn ended")).await;
+    assert_eq!(text(&all), "Again.");
+}
