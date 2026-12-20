@@ -1,4 +1,4 @@
-//! The versions of Hamlet's protocols, in semver.
+//! Protocol versions, in semver.
 
 use std::borrow::Cow;
 use std::fmt;

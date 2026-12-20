@@ -5,8 +5,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::Version;
-use crate::runtime::{Item, Mark, ModelRef, Partial, Picture};
+use crate::{Item, Mark, ModelRef, Partial, Picture, Version};
 
 /// Creates a conversation once per `key`; asking again answers with
 /// the same conversation.
@@ -110,7 +109,7 @@ pub struct Submit {
     pub images: Vec<Picture>,
     /// Hamlet's kind and data for the entry that places it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Mark")]
     pub mark: Option<Mark>,
     #[schemars(length(min = 1))]
@@ -118,7 +117,7 @@ pub struct Submit {
     pub steer: bool,
     pub v: Version,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64", range(min = 1))]
     pub window: Option<u64>,
 }
@@ -134,12 +133,12 @@ pub struct Write {
     /// Written at a boundary, so the inputs queued behind a run that
     /// ended without them are placed after it and run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "bool")]
     pub boundary: Option<bool>,
     /// Words the model is given as a user message from now on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub content: Option<String>,
     #[schemars(length(min = 1))]
@@ -241,7 +240,7 @@ pub struct Fork {
 pub struct Admitted {
     /// What the harness said of an unanswered input.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Value")]
     pub detail: Option<Value>,
     #[schemars(length(min = 1))]
@@ -250,7 +249,7 @@ pub struct Admitted {
     pub re: String,
     /// Why an unanswered input ended.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub reason: Option<String>,
     pub status: AdmittedStatus,
@@ -357,7 +356,7 @@ pub struct Withdrawn {
 #[serde(deny_unknown_fields)]
 pub struct History {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub before: Option<String>,
     #[schemars(length(min = 1))]
@@ -446,7 +445,7 @@ pub struct Live {
     /// The tokens the model's context holds now, as last measured;
     /// none while unknown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64")]
     pub context: Option<u64>,
     #[schemars(length(min = 1))]
@@ -454,7 +453,7 @@ pub struct Live {
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Partial")]
     pub partial: Option<Partial>,
     pub pending: u64,
@@ -471,13 +470,13 @@ pub struct Settled {
     #[schemars(length(min = 1))]
     pub conversation: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Value")]
     pub detail: Option<Value>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub reason: Option<String>,
     #[schemars(length(min = 1))]
@@ -521,7 +520,7 @@ pub struct Stopped {
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Mark")]
     pub notice: Option<Mark>,
     #[schemars(length(min = 1))]
@@ -540,22 +539,22 @@ pub struct Yield {
     #[schemars(length(min = 1))]
     pub conversation: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "bool")]
     pub history: Option<bool>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub input: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "bool")]
     pub retried: Option<bool>,
     #[serde(rename = "summaryFailure")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub summary_failure: Option<String>,
     pub v: Version,
@@ -569,20 +568,20 @@ pub struct Yield {
 #[serde(deny_unknown_fields)]
 pub struct Verdict {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "bool")]
     pub compact: Option<bool>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Mark")]
     pub notice: Option<Mark>,
     #[schemars(length(min = 1))]
     pub re: String,
     pub v: Version,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub words: Option<String>,
 }

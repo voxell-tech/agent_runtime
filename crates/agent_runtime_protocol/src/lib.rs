@@ -1,10 +1,12 @@
-//! The runtime protocol: the messages the server and a harness
-//! runtime send each other, one JSON object per line.
+//! The runtime protocol: the messages a host and a harness runtime
+//! send each other, one JSON object per line.
 //!
-//! A harness written in Rust uses these types directly. The pi
-//! harness validates messages against
-//! `harnesses/pi/src/protocol-schema.ts`, the JSON Schema of these
-//! types that `cargo test -p hamlet_protocol` writes.
+//! A host is the program that starts a runtime and answers its
+//! requests: Hamlet's server, or any program that runs agents through
+//! pi. A harness written in Rust uses these types directly. The pi
+//! harness validates messages against `pi/src/protocol-schema.ts`,
+//! the JSON Schema of these types that `cargo test -p
+//! agent_runtime_protocol` writes.
 
 mod conversations;
 mod handshake;
@@ -23,11 +25,35 @@ pub use providers::*;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 pub use tools::*;
+pub use version::{BadVersion, Version};
 
-use crate::Version;
+mod version;
 
-/// The runtime protocol version this server speaks.
+/// The runtime protocol version this host speaks.
 pub const VERSION: Version = Version::new(0, 1, 0);
+
+/// How hard a model thinks before it answers, where its provider
+/// lets it be asked.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum Effort {
+    Off,
+    Minimal,
+    Low,
+    Medium,
+    High,
+    XHigh,
+    Max,
+}
 
 /// A message the server sends a runtime.
 #[derive(

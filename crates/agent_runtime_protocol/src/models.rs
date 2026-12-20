@@ -3,8 +3,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::Version;
-use crate::runtime::Credential;
+use crate::{Credential, Version};
 
 /// A model by its provider and id, and the address it is served at
 /// when that is not the provider's own.
@@ -15,7 +14,7 @@ use crate::runtime::Credential;
 pub struct ModelRef {
     #[serde(rename = "baseUrl")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String", length(min = 1))]
     pub base_url: Option<String>,
     #[schemars(length(min = 1))]
@@ -51,12 +50,12 @@ pub struct Price {
 pub struct Selection {
     #[serde(rename = "contextWindow")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64", range(min = 1))]
     pub context_window: Option<u64>,
     /// How hard the model thinks; its own default when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "crate::Effort")]
     pub effort: Option<crate::Effort>,
     /// Whether the call requests the provider's fast tier.
@@ -68,7 +67,7 @@ pub struct Selection {
     pub images: bool,
     #[serde(rename = "maxTokens")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64", range(min = 1))]
     pub max_tokens: Option<u64>,
     pub model: ModelRef,
@@ -82,7 +81,7 @@ pub struct Selection {
 #[serde(deny_unknown_fields)]
 pub struct Usage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "f64", range(min = 0))]
     pub billed: Option<f64>,
     #[serde(rename = "cacheRead")]
@@ -93,26 +92,26 @@ pub struct Usage {
     pub cost: f64,
     #[serde(rename = "estimatedTokens")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64")]
     pub estimated_tokens: Option<u64>,
     #[serde(rename = "firstTokenMs")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64")]
     pub first_token_ms: Option<u64>,
     pub input: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64")]
     pub ms: Option<u64>,
     pub output: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "u64")]
     pub reasoning: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub stop: Option<String>,
 }
@@ -132,7 +131,7 @@ pub struct Attempt {
     pub model: ModelRef,
     /// The runtime's id of the input the conversation is answering.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub submission: Option<String>,
     pub v: Version,
@@ -146,7 +145,7 @@ pub struct Attempt {
 #[serde(deny_unknown_fields)]
 pub struct Allowance {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Credential")]
     pub credential: Option<Credential>,
     #[schemars(length(min = 1))]

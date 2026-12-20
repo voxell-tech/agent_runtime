@@ -1,8 +1,8 @@
 {
-    "name": "hamlet-pi-harness",
+    "name": "agent-runtime-pi",
     "version": "0.1.0",
     "private": true,
-    "description": "Hamlet's pi harness: a runtime of pi-durable conversations for the Hamlet server",
+    "description": "The pi harness: a runtime of pi-durable conversations, driven by a host over the runtime protocol",
     "type": "module",
     "engines": {
         "node": ">=24.1.0"

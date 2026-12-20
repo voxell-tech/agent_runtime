@@ -38,7 +38,7 @@ pub struct ToolSpec {
     /// Which end of a result past the runtime's output limits it
     /// keeps; without it, the head.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "ToolSpecRetain")]
     pub retain: Option<ToolSpecRetain>,
 }
@@ -78,7 +78,7 @@ pub struct Allow {
     /// The runtime's submission id of the input whose turn makes the
     /// call.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub input: Option<String>,
     #[schemars(length(min = 1))]
@@ -161,7 +161,7 @@ pub struct Operation {
     /// The runtime's submission id of the input whose turn makes the
     /// call.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub input: Option<String>,
     #[schemars(length(min = 1))]
@@ -178,11 +178,11 @@ pub struct Operation {
 #[serde(deny_unknown_fields)]
 pub struct Result {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "BTreeMap<String, Value>")]
     pub details: Option<BTreeMap<String, Value>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Vec<Diagnostic>")]
     pub diagnostics: Option<Vec<Diagnostic>>,
     pub error: bool,
@@ -190,7 +190,7 @@ pub struct Result {
     pub id: String,
     /// Images the result holds, given to the model after `text`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub images: Vec<crate::runtime::Picture>,
+    pub images: Vec<crate::Picture>,
     #[schemars(length(min = 1))]
     pub re: String,
     pub text: String,

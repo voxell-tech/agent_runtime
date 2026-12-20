@@ -18,26 +18,26 @@ pub struct ProviderRequest {
     pub action: ProviderRequestAction,
     #[serde(rename = "baseUrl")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub base_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Credential")]
     pub credential: Option<Credential>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(rename = "installationId")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub installation_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "ProviderRequestMethod")]
     pub method: Option<ProviderRequestMethod>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub model: Option<String>,
     pub models: Vec<BTreeMap<String, Value>>,
@@ -86,13 +86,13 @@ pub struct ProviderControl {
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub prompt: Option<String>,
     pub scope: String,
     pub v: Version,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub value: Option<String>,
 }
@@ -106,7 +106,7 @@ pub struct ProviderEvent {
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub prompt: Option<String>,
     pub scope: String,
@@ -122,31 +122,31 @@ pub struct ProviderEvent {
 #[serde(deny_unknown_fields)]
 pub struct ProviderResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Credential")]
     pub credential: Option<Credential>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub error: Option<String>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Limits")]
     pub limits: Option<Limits>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Vec<BTreeMap<String, Value>>")]
     pub models: Option<Vec<BTreeMap<String, Value>>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Vec<ProviderResultProviders>")]
     pub providers: Option<Vec<ProviderResultProviders>>,
     #[schemars(length(min = 1))]
     pub re: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub text: Option<String>,
     pub v: Version,
@@ -174,11 +174,11 @@ pub enum Credential {
     #[serde(rename = "api_key")]
     ApiKey {
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[serde(deserialize_with = "crate::runtime::present")]
+        #[serde(deserialize_with = "crate::present")]
         #[schemars(with = "BTreeMap<String, String>")]
         env: Option<BTreeMap<String, String>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[serde(deserialize_with = "crate::runtime::present")]
+        #[serde(deserialize_with = "crate::present")]
         #[schemars(with = "String")]
         key: Option<String>,
     },
@@ -200,13 +200,13 @@ pub enum Credential {
 pub struct CredentialRequest {
     pub action: CredentialRequestAction,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Credential")]
     pub credential: Option<Credential>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub lease: Option<String>,
     pub scope: String,
@@ -237,17 +237,17 @@ pub enum CredentialRequestAction {
 #[serde(deny_unknown_fields)]
 pub struct CredentialResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "Credential")]
     pub credential: Option<Credential>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub error: Option<String>,
     #[schemars(length(min = 1))]
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub lease: Option<String>,
     #[schemars(length(min = 1))]
@@ -267,7 +267,7 @@ pub struct Limits {
     pub checked: f64,
     /// The plan's name, where the provider tells it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "String")]
     pub plan: Option<String>,
     pub state: LimitsState,
@@ -314,13 +314,13 @@ pub struct LimitWindow {
     /// How long the window lasts, in minutes, where it is a span of
     /// time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "f64")]
     pub length: Option<f64>,
     /// What is left and what the cap is, in US dollars, where it is
     /// money.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "LimitMoney")]
     pub money: Option<LimitMoney>,
     /// Its name for a chief, such as "Session" or "Weekly · Fable".
@@ -328,12 +328,12 @@ pub struct LimitWindow {
     pub name: String,
     /// When it resets, in milliseconds since the epoch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "f64")]
     pub resets: Option<f64>,
     /// How much of it is used, from 0 to 100.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::runtime::present")]
+    #[serde(deserialize_with = "crate::present")]
     #[schemars(with = "f64", range(min = 0.0, max = 100.0))]
     pub used: Option<f64>,
 }
