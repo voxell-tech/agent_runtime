@@ -42,6 +42,7 @@ use serde_json::Value;
 use tokio::sync::{mpsc, oneshot};
 
 use crate::driver::{Command, Driver};
+pub use crate::process::{Store, command};
 
 /// Where pi and its store are, and how to start it.
 #[derive(Clone, Debug)]

@@ -64,6 +64,54 @@ pub enum Capability {
     History,
 }
 
+impl Capability {
+    /// The capabilities a host relies on: all but `history`.
+    pub const NEEDED: [Self; 6] = [
+        Self::Operations,
+        Self::Attempts,
+        Self::Admission,
+        Self::Cancel,
+        Self::Recovery,
+        Self::Updates,
+    ];
+}
+
+/// Why a host refuses a runtime's [`Hello`] for good.
+#[derive(Clone, Debug, PartialEq)]
+pub enum HelloRefusal {
+    /// None of its protocol versions is compatible with
+    /// [`crate::VERSION`].
+    Version,
+    /// Its store records another runtime, or none.
+    OtherRuntime,
+    MissingStore,
+    /// It lacks one of [`Capability::NEEDED`].
+    Lacks(Capability),
+}
+
+impl Hello {
+    /// Why a host starting the runtime `runtime` refuses this hello,
+    /// if it does.
+    pub fn refusal(&self, runtime: &str) -> Option<HelloRefusal> {
+        if !self
+            .versions
+            .iter()
+            .any(|version| crate::VERSION.is_compatible(version))
+        {
+            Some(HelloRefusal::Version)
+        } else if self.runtime.as_deref() != Some(runtime) {
+            Some(HelloRefusal::OtherRuntime)
+        } else if self.store == HelloStore::Missing {
+            Some(HelloRefusal::MissingStore)
+        } else {
+            Capability::NEEDED
+                .into_iter()
+                .find(|needed| !self.capabilities.contains(needed))
+                .map(HelloRefusal::Lacks)
+        }
+    }
+}
+
 /// The server accepts the runtime, with the tools it runs for the
 /// runtime's conversations.
 #[derive(
