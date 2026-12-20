@@ -25,6 +25,7 @@
 //! speaks another protocol version, or lacks a capability a host
 //! relies on, is refused and not started again.
 
+mod claude;
 mod driver;
 mod process;
 mod stream;
@@ -41,6 +42,7 @@ use agent_runtime_protocol::{
 use serde_json::Value;
 use tokio::sync::{mpsc, oneshot};
 
+pub use crate::claude::{claude_folder, claude_program};
 use crate::driver::{Command, Driver};
 pub use crate::process::{Store, command};
 
