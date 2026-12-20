@@ -1,0 +1,21 @@
+[package]
+name = "agent_runtime_host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "A host for pi: starts it, answers its requests and streams each turn"
+
+[lints]
+workspace = true
+
+[dependencies]
+agent_runtime_protocol.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "process", "rt", "sync", "time"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }
