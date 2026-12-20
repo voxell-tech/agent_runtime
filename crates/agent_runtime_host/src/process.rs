@@ -27,13 +27,14 @@ pub enum Store {
     Open,
 }
 
-/// The command that starts pi from the folder `pi` with Node `node`,
+/// The command that starts pi's entry `entry` (`src/main.ts` in pi's
+/// folder) with Node `node`,
 /// as the runtime `runtime` keeping its conversations in `store`, its
 /// standard input and output piped and its standard error inherited.
 /// `faux` is a script answering in place of every model.
 pub fn command(
     node: &Path,
-    pi: &Path,
+    entry: &Path,
     runtime: &str,
     store: (&Path, Store),
     faux: Option<&Path>,
@@ -41,7 +42,7 @@ pub fn command(
     let mut command = Command::new(node);
     command
         .arg("--disable-warning=ExperimentalWarning")
-        .arg(pi.join("src/main.ts"))
+        .arg(entry)
         .arg("--runtime")
         .arg(runtime)
         .arg("--store")
@@ -96,7 +97,7 @@ impl Pi {
         };
         let mut child = command(
             &config.node,
-            &config.pi,
+            &config.pi.join("src/main.ts"),
             &config.runtime,
             (&config.store, store),
             config.faux.as_deref(),
