@@ -111,6 +111,7 @@ async function steps(prompt) {
         resumed: history,
         config,
         apiKey: process.env.ANTHROPIC_API_KEY ?? null,
+        args,
     });
     out({
         type: "system",

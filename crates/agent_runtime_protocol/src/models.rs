@@ -61,6 +61,11 @@ pub struct Selection {
     /// Whether the call requests the provider's fast tier.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fast: bool,
+    /// Tools a provider's own program runs that the call may use,
+    /// such as Claude's `WebSearch` and `WebFetch`; a provider that
+    /// runs no tools of its own ignores them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub builtins: Vec<String>,
     /// Whether the model takes images, which the server says of it
     /// whatever its provider lists.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

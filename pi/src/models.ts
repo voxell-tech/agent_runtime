@@ -202,6 +202,9 @@ function allowed<O extends StreamOptions>(
                           ...(permit.apiKey === undefined
                               ? {}
                               : { apiKey: permit.apiKey }),
+                          ...(permit.selection?.builtins === undefined
+                              ? {}
+                              : { builtins: permit.selection.builtins }),
                           ...auth,
                           env,
                           onProviderStreamEvent: async (

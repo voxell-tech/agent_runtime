@@ -62,7 +62,11 @@ function provider(runs: unknown[][], usage?: unknown) {
     if (model === undefined) throw new Error("no Claude model");
     // The provider keeps sessions by pi's, which outlive a test.
     const sessionId = randomUUID();
-    const call = (messages: Message[], systemPrompt = "Be brief.") =>
+    const call = (
+        messages: Message[],
+        systemPrompt = "Be brief.",
+        builtins?: string[],
+    ) =>
         made
             .streamSimple(
                 model,
@@ -71,7 +75,11 @@ function provider(runs: unknown[][], usage?: unknown) {
                     messages,
                     tools: TOOLS,
                 }),
-                { sessionId, apiKey: "marker" },
+                {
+                    sessionId,
+                    apiKey: "marker",
+                    ...(builtins === undefined ? {} : { builtins }),
+                } as never,
             )
             .result();
     return { call, made };
@@ -341,6 +349,21 @@ test("changed instructions use a new Claude session", async () => {
     await vi.waitFor(() =>
         expect(sessions()).toEqual([`${String(second?.session)}.jsonl`]),
     );
+});
+
+test("the Claude program's own tools are off unless the host allows them", async () => {
+    const { call } = provider([whole("Hi."), whole("Found it.")]);
+    const hello = await call([user("Hello")]);
+    const named = (n: number) =>
+        ((noted()[n]?.args ?? []) as string[]).filter((arg) =>
+            arg.includes("WebSearch"),
+        );
+    expect(named(0)).toEqual([]);
+    await call([user("Hello"), hello, user("Search")], "Be brief.", [
+        "WebSearch",
+        "WebFetch",
+    ]);
+    expect(named(1).join(" ")).toContain("WebSearch,WebFetch");
 });
 
 test("a turn Claude bills beyond the plan fails", async () => {

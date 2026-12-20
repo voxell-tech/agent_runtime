@@ -55,6 +55,7 @@ impl Host for Echo {
                 context_window: Some(200_000),
                 effort: None,
                 fast: false,
+                builtins: Vec::new(),
                 images: false,
                 max_tokens: Some(4_000),
                 model: model.clone(),

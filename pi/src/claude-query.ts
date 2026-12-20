@@ -126,7 +126,13 @@ export function answer(
     const messageDigests = session === undefined ? [] : messages.map(digest);
     const append = getCurrentSystemPrompt(context.messages);
     const tools = getCurrentTools(context.messages);
-    const instructions = digest(JSON.stringify([append, tools], orderedKeys));
+    const builtins = builtinsOf(options);
+    const instructions = digest(
+        JSON.stringify(
+            builtins.length === 0 ? [append, tools] : [append, tools, builtins],
+            orderedKeys,
+        ),
+    );
     const start = () => {
         if (options?.signal?.aborted === true) {
             reply.fail("The call was stopped.", true);
@@ -136,6 +142,7 @@ export function answer(
             new Run(claude, model, messages, options, reply, session, {
                 append,
                 tools,
+                builtins,
                 instructions,
                 messageDigests,
             });
@@ -234,11 +241,13 @@ class Run {
         {
             append,
             tools,
+            builtins,
             instructions,
             messageDigests,
         }: {
             append: string;
             tools: readonly Tool[];
+            builtins: readonly string[];
             instructions: string;
             messageDigests: readonly string[];
         },
@@ -270,8 +279,9 @@ class Run {
                 pathToClaudeCodeExecutable: claude.program,
                 cwd: claude.at.work,
                 env: environment(claude.at),
-                // Claude Code's own tools, settings, MCP servers and slash commands are off; pi's tools run in pi.
-                tools: [],
+                // Claude Code's own tools are off but for the host's builtins; settings, MCP servers and slash
+                // commands are off too; pi's tools run in pi.
+                tools: [...builtins],
                 settingSources: [],
                 strictMcpConfig: true,
                 verbatimPrompts: true,
@@ -285,7 +295,7 @@ class Run {
                     hamlet: this.#server(tools),
                 },
                 canUseTool: async (name, input) =>
-                    name.startsWith(TOOL_PREFIX)
+                    name.startsWith(TOOL_PREFIX) || builtins.includes(name)
                         ? { behavior: "allow", updatedInput: input }
                         : {
                               behavior: "deny",
@@ -915,6 +925,16 @@ function inputOf(prompt: readonly Message[]): Exclude<Content, string> {
             ? [{ type: "text" as const, text: content }]
             : content;
     }) as Exclude<Content, string>;
+}
+
+/** The Claude program's own tools the host allows the call, such as `WebSearch`. */
+function builtinsOf(
+    options: SimpleStreamOptions | undefined,
+): readonly string[] {
+    const given = (options as { builtins?: unknown } | undefined)?.builtins;
+    return Array.isArray(given)
+        ? given.filter((name): name is string => typeof name === "string")
+        : [];
 }
 
 /** A digest of `value`: a system prompt, or what a message of pi's says, leaving out when and at what cost. */

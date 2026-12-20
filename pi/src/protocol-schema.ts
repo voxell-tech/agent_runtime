@@ -1649,6 +1649,13 @@ export const schema = {
             "additionalProperties": false,
             "description": "The model one call is made with, as the server chose it; a size it\ndoes not know is the model's own.",
             "properties": {
+                "builtins": {
+                    "description": "Tools a provider's own program runs that the call may use,\nsuch as Claude's `WebSearch` and `WebFetch`; a provider that\nruns no tools of its own ignores them.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "contextWindow": {
                     "format": "uint64",
                     "minimum": 1,
