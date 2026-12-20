@@ -364,3 +364,34 @@ async fn a_turn_dropped_before_it_ends_is_cancelled() {
         events(&mut again.expect("the dropped turn ended")).await;
     assert_eq!(text(&all), "Again.");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn earlier_entries_come_before_the_turn_and_are_not_part_of_it()
+{
+    let scratch =
+        Scratch::new("earlier", json!({ "responses": ["Now."] }));
+    let runtime =
+        Runtime::start(scratch.config(&pi()), Echo::default());
+    let mark = agent_runtime_host::protocol::Mark {
+        data: BTreeMap::new(),
+        kind: "test".to_owned(),
+    };
+    let earlier = vec![
+        agent_runtime_host::protocol::Earlier::User {
+            at: 1,
+            mark,
+            text: "Before.".to_owned(),
+        },
+        agent_runtime_host::protocol::Earlier::Assistant {
+            at: 2,
+            model: "elsewhere".to_owned(),
+            source: "test".to_owned(),
+            text: "Then.".to_owned(),
+        },
+    ];
+    let chat =
+        runtime.open_with("chat", faux(), earlier).await.unwrap();
+    let all =
+        events(&mut chat.submit("And now?").await.unwrap()).await;
+    assert_eq!(text(&all), "Now.");
+}

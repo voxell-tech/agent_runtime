@@ -74,6 +74,10 @@ struct Running {
     /// Submitted to the current pi.
     is_submitted: bool,
     is_cancelled: bool,
+    /// pi took the input: what it keeps and writes from then on is
+    /// this turn's, and what came before (a new conversation's
+    /// earlier entries) is not.
+    is_placed: bool,
     events: mpsc::UnboundedSender<Event>,
     stream: Stream,
 }
@@ -296,6 +300,7 @@ impl<H: Host> Driver<H> {
                             images,
                             is_submitted: false,
                             is_cancelled: false,
+                            is_placed: false,
                             events,
                             stream: Stream::default(),
                         });
@@ -461,7 +466,15 @@ impl<H: Host> Driver<H> {
                         self.end(&key, Event::Unanswered(admitted.reason));
                     }
                     agent_runtime_protocol::AdmittedStatus::Queued
-                    | agent_runtime_protocol::AdmittedStatus::Placed => {}
+                    | agent_runtime_protocol::AdmittedStatus::Placed => {
+                        if let Some(turn) = self
+                            .conversations
+                            .get_mut(&key)
+                            .and_then(|conversation| conversation.turn.as_mut())
+                        {
+                            turn.is_placed = true;
+                        }
+                    }
                 }
             }
             RuntimeMessage::Error(error) => {
@@ -489,6 +502,7 @@ impl<H: Host> Driver<H> {
             RuntimeMessage::Live(live) => {
                 if let (Some(partial), Some(turn)) =
                     (&live.partial, self.turn_of(&live.conversation))
+                    && turn.is_placed
                 {
                     let growth = turn.stream.live(partial);
                     tell(turn, growth);
@@ -496,6 +510,14 @@ impl<H: Host> Driver<H> {
             }
             RuntimeMessage::Kept(kept) => {
                 if let Some(turn) = self.turn_of(&kept.conversation) {
+                    if kept.item.request.as_ref()
+                        == Some(&turn.request)
+                    {
+                        turn.is_placed = true;
+                    }
+                    if !turn.is_placed {
+                        return;
+                    }
                     let growth = turn.stream.kept(&kept.item);
                     tell(turn, growth);
                     let _ = turn
